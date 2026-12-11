@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Оценка менеджеров · Menejerlarni baholash</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fff; --ink:#1f2a24; --muted:#6b756f; --line:#e4dfd6;
+    --accent:#2f6b4f; --accent-d:#245640; --accent-soft:#e6f0ea; --star:#e8a317; --err:#b3372b;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+  header.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 14px}
+  .brand{font-weight:700;letter-spacing:.2px}
+  .lang{display:flex;background:#e9e4da;border-radius:999px;padding:3px}
+  .lang button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;box-shadow:0 2px 12px rgba(40,50,40,.05)}
+  h1{font-size:24px;line-height:1.25;margin:0 0 10px}
+  h2{font-size:20px;line-height:1.3;margin:0}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted);font-size:14px}
+  .lock{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin:16px 0;font-size:14px}
+  .lock svg{flex:none;margin-top:2px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;min-height:50px}
+  .btn:hover{background:var(--accent-d)}
+  .btn:disabled{background:#c9d3cd;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{background:#f3f0ea}
+  .btn.block{width:100%}
+  .nav{display:flex;gap:10px;margin-top:20px}
+  .nav .btn{flex:1}
+  .nav .btn.ghost{flex:0 0 auto}
+  .progress{height:6px;background:#e4dfd6;border-radius:99px;overflow:hidden;margin-bottom:6px}
+  .progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .steplabel{font-size:13px;color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between}
+  .person{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
+  .role{display:inline-block;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 10px;margin-top:4px}
+  .q{padding:16px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:0}
+  .q b{display:block}
+  .q .hint{font-size:13.5px;color:var(--muted);margin:2px 0 10px}
+  .stars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .stars button{border:1.5px solid var(--line);background:#fff;border-radius:12px;height:52px;font:inherit;font-size:22px;color:#c9c3b6;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0}
+  .stars button small{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
+  .stars button.on{background:#fff8e6;border-color:var(--star);color:var(--star)}
+  .stars button.on small{color:#9a6a00}
+  .stars button:focus-visible,.btn:focus-visible,.lang button:focus-visible,textarea:focus-visible,.skip input:focus-visible+span{outline:3px solid #8fc5a8;outline-offset:2px}
+  .scalewords{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  .current{font-size:13.5px;font-weight:600;color:#9a6a00;min-height:20px;margin-top:6px}
+  textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical;background:#fff;color:var(--ink)}
+  label.f{display:block;font-weight:600;margin:16px 0 6px}
+  .skip{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px;cursor:pointer}
+  .skip input{width:20px;height:20px;accent-color:var(--accent)}
+  .rated{opacity:.45;pointer-events:none}
+  .err{color:var(--err);font-size:14px;margin-top:12px;font-weight:600}
+  .center{text-align:center}
+  .big{font-size:56px;line-height:1;margin-bottom:10px}
+  .dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#d8d2c5}
+  .dots i.d{background:var(--accent)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" id="brand"></div>
+    <div class="lang" role="group" aria-label="Language / Til">
+      <button type="button" data-lang="ru" aria-pressed="true">Русский</button>
+      <button type="button" data-lang="uz" aria-pressed="false">O‘zbekcha</button>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Данные ---------- */
+var MANAGERS = [
+  {id:'m1', name:"Xusnuddinov Abdulloh Xusamiddin o'g'li", role:'director'},
+  {id:'m2', name:"Xalilova Nafisa Abduraxmon qizi",       role:'assistant'},
+  {id:'m3', name:"Abduraxmonov Elyor Ilxom o'g'li",       role:'shift'},
+  {id:'m4', name:"Qo'ziyev Azizbek Komil o'g'li",         role:'shift'},
+  {id:'m5', name:"Sharifjonova Umida Yaxshiliq qizi",     role:'shift'},
+  {id:'m6', name:"Xolmurodov Sherzod Xolmo'min o'g'li",   role:'shift'}
+];
+
+var T = {
+  ru:{
+    brand:'Оценка менеджеров',
+    title:'Оцените работу менеджеров',
+    intro:'Ваше мнение поможет сделать работу команды лучше. Оцените каждого менеджера по четырём критериям и, если хотите, оставьте комментарий.',
+    anon:'Опрос полностью анонимный: мы не спрашиваем имя, не сохраняем IP-адрес и не связываем ответы с вами. Руководители видят только средние оценки и тексты комментариев.',
+    time:'Займёт около 3–5 минут',
+    start:'Начать',
+    roles:{director:'Директор ресторана', assistant:'Ассистент директора', shift:'Менеджер смены'},
+    step:'Менеджер {n} из {t}',
+    crit:[
+      {t:'Лидерство и личный пример', h:'Подаёт пример, мотивирует, держит команду'},
+      {t:'Коммуникация и уважение', h:'Говорит чётко, уважает сотрудников, умеет слушать'},
+      {t:'Справедливость и график', h:'Честно распределяет смены, одинаково относится ко всем'},
+      {t:'Решение проблем и стандарты', h:'Действует в авралах, следит за качеством и чистотой'}
+    ],
+    words:['Очень плохо','Плохо','Нормально','Хорошо','Отлично'],
+    low:'1 — очень плохо', high:'5 — отлично',
+    comment:'Комментарий (необязательно)',
+    commentPh:'Что этот менеджер делает хорошо? Что стоит улучшить?',
+    skip:'Я не работаю с этим менеджером — пропустить',
+    back:'Назад', next:'Далее', send:'Отправить', sending:'Отправка…',
+    needAll:'Поставьте оценку по всем четырём критериям или отметьте «не работаю».',
+    needOne:'Оцените хотя бы одного менеджера.',
+    finalTitle:'Почти готово',
+    finalText:'Хотите сказать что-то ещё руководству ресторана?',
+    general:'Общий комментарий (необязательно)',
+    generalPh:'Ваши пожелания и предложения…',
+    warn:'Чтобы остаться анонимным, не пишите своё имя и личные данные.',
+    thanks:'Спасибо!',
+    thanksText:'Ваш ответ принят анонимно.',
+    done:'Вы уже прошли опрос с этого устройства. Спасибо!',
+    fail:'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.',
+    noserver:'Опрос ещё не подключён к серверу. Сообщите руководителю.'
+  },
+  uz:{
+    brand:'Menejerlarni baholash',
+    title:'Menejerlar ishini baholang',
+    intro:'Sizning fikringiz jamoa ishini yaxshilashga yordam beradi. Har bir menejerni to‘rtta mezon bo‘yicha baholang va xohlasangiz, izoh qoldiring.',
+    anon:'So‘rovnoma to‘liq anonim: ismingiz so‘ralmaydi, IP-manzil saqlanmaydi va javoblar siz bilan bog‘lanmaydi. Rahbarlar faqat o‘rtacha baholar va izoh matnlarini ko‘radi.',
+    time:'Taxminan 3–5 daqiqa vaqt oladi',
+    start:'Boshlash',
+    roles:{director:'Restoran direktori', assistant:'Direktor yordamchisi', shift:'Smena menejeri'},
+    step:'Menejer {n} / {t}',
+    crit:[
+      {t:'Yetakchilik va shaxsiy namuna', h:'Namuna bo‘ladi, rag‘batlantiradi, jamoani boshqaradi'},
+      {t:'Muloqot va hurmat', h:'Aniq gapiradi, xodimlarni hurmat qiladi, tinglay oladi'},
+      {t:'Adolat va ish jadvali', h:'Smenalarni adolatli taqsimlaydi, hammaga teng munosabatda bo‘ladi'},
+      {t:'Muammolarni hal qilish va standartlar', h:'Shoshilinch vaziyatlarda harakat qiladi, sifat va tozalikni nazorat qiladi'}
+    ],
+    words:['Juda yomon','Yomon','O‘rtacha','Yaxshi','A’lo'],
+    low:'1 — juda yomon', high:'5 — a’lo',
+    comment:'Izoh (ixtiyoriy)',
+    commentPh:'Bu menejer nimani yaxshi qiladi? Nimani yaxshilash kerak?',
+    skip:'Men bu menejer bilan ishlamayman — o‘tkazib yuborish',
+    back:'Orqaga', next:'Keyingisi', send:'Yuborish', sending:'Yuborilmoqda…',
+    needAll:'To‘rtta mezonning hammasini baholang yoki «ishlamayman» belgisini qo‘ying.',
+    needOne:'Kamida bitta menejerni baholang.',
+    finalTitle:'Deyarli tayyor',
+    finalText:'Restoran rahbariyatiga yana nimadir demoqchimisiz?',
+    general:'Umumiy izoh (ixtiyoriy)',
+    generalPh:'Istak va takliflaringiz…',
+    warn:'Anonim qolish uchun ismingiz va shaxsiy ma’lumotlaringizni yozmang.',
+    thanks:'Rahmat!',
+    thanksText:'Javobingiz anonim tarzda qabul qilindi.',
+    done:'Siz bu qurilmadan so‘rovnomani allaqachon to‘ldirgansiz. Rahmat!',
+    fail:'Yuborib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.',
+    noserver:'So‘rovnoma hali serverga ulanmagan. Rahbarga xabar bering.'
+  }
+};
+
+var DONE_KEY = 'mgr_survey_done_v1';
+var LANG_KEY = 'mgr_survey_lang';
+
+/* ---------- Состояние ---------- */
+var lang = 'ru';
+try { var sl = localStorage.getItem(LANG_KEY); if (sl === 'ru' || sl === 'uz') lang = sl; } catch(e){}
+var step = 0;                 // 0 приветствие, 1..N менеджеры, N+1 финал, N+2 спасибо
+var N = MANAGERS.length;
+var state = {};
+MANAGERS.forEach(function(m){ state[m.id] = {q:[0,0,0,0], skip:false, comment:''}; });
+var general = '';
+var busy = false;
+var error = '';
+
+var app = document.getElementById('app');
+function t(){ return T[lang]; }
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  for (var k in (attrs||{})) {
+    var v = attrs[k];
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.slice(0,2) === 'on') e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  (kids||[]).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function initials(name){ var p = name.split(' '); return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase(); }
+function isComplete(s){ return s.skip || s.q.every(function(v){ return v > 0; }); }
+function ratedCount(){ return MANAGERS.filter(function(m){ return !state[m.id].skip && state[m.id].q.every(function(v){return v>0;}); }).length; }
+function alreadyDone(){ try { return localStorage.getItem(DONE_KEY) === '1'; } catch(e){ return false; } }
+
+/* ---------- Отрисовка ---------- */
+function render(){
+  document.documentElement.lang = lang;
+  document.getElementById('brand').textContent = t().brand;
+  document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+  app.innerHTML = '';
+  error = step <= N ? error : '';
+  if (alreadyDone() && step < N + 2) return app.appendChild(doneView(t().done));
+  if (step === 0) app.appendChild(welcome());
+  else if (step <= N) app.appendChild(managerStep(step - 1));
+  else if (step === N + 1) app.appendChild(finalStep());
+  else app.appendChild(doneView(t().thanksText, true));
+  window.scrollTo(0, 0);
+}
+
+function lockIcon(){
+  var s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('width','20'); s.setAttribute('height','20'); s.setAttribute('viewBox','0 0 24 24');
+  s.setAttribute('fill','none'); s.setAttribute('stroke','#2f6b4f'); s.setAttribute('stroke-width','2'); s.setAttribute('stroke-linecap','round'); s.setAttribute('stroke-linejoin','round');
+  s.innerHTML = '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  return s;
+}
+
+function welcome(){
+  return el('div',{class:'card'},[
+    el('h1',{text:t().title}),
+    el('p',{text:t().intro}),
+    el('div',{class:'lock'},[lockIcon(), el('div',{text:t().anon})]),
+    el('p',{class:'muted',text:t().time}),
+    el('button',{class:'btn block',type:'button',text:t().start,onclick:function(){ step = 1; render(); }})
+  ]);
+}
+
+function progressBar(n){
+  var pct = Math.round((n / (N + 1)) * 100);
+  return el('div',{},[
+    el('div',{class:'progress',role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(pct)},[el('i',{style:'width:'+pct+'%'})])
+  ]);
+}
+
+function managerStep(i){
+  var m = MANAGERS[i], s = state[m.id];
+  var card = el('div',{class:'card'});
+  card.appendChild(progressBar(i + 1));
+  card.appendChild(el('div',{class:'steplabel'},[el('span',{text:t().step.replace('{n}',i+1).replace('{t}',N)})]));
+  card.appendChild(el('div',{class:'person'},[
+    el('div',{class:'avatar','aria-hidden':'true',text:initials(m.name)}),
+    el('div',{},[el('h2',{text:m.name}), el('span',{class:'role',text:t().roles[m.role]})])
+  ]));
+
+  var qs = el('div',{class: s.skip ? 'rated' : ''});
+  t().crit.forEach(function(c, qi){
+    var cur = el('div',{class:'current','aria-live':'polite'});
+    var row = el('div',{class:'stars',role:'radiogroup','aria-label':c.t});
+    var btns = [];
+    function paint(){
+      btns.forEach(function(b, k){ b.classList.toggle('on', k < s.q[qi]); b.setAttribute('aria-checked', String(k + 1 === s.q[qi])); });
+      cur.textContent = s.q[qi] ? s.q[qi] + ' — ' + t().words[s.q[qi]-1] : '';
+      refreshNext();
+    }
+    for (var v = 1; v <= 5; v++) (function(v){
+      var b = el('button',{type:'button',role:'radio','aria-label':v+' — '+t().words[v-1],onclick:function(){ s.q[qi] = v; error=''; paint(); }},['★', el('small',{text:String(v)})]);
+      btns.push(b); row.appendChild(b);
+    })(v);
+    qs.appendChild(el('div',{class:'q'},[
+      el('b',{text:c.t}), el('div',{class:'hint',text:c.h}), row,
+      el('div',{class:'scalewords'},[el('span',{text:t().low}), el('span',{text:t().high})]),
+      cur
+    ]));
+    paint();
+  });
+  card.appendChild(qs);
+
+  var ta = el('textarea',{id:'c',maxlength:'1000',placeholder:t().commentPh,oninput:function(){ s.comment = ta.value; }});
+  ta.value = s.comment;
+  var cwrap = el('div',{class: s.skip ? 'rated' : ''},[el('label',{class:'f','for':'c',text:t().comment}), ta]);
+  card.appendChild(cwrap);
+
+  var cb = el('input',{type:'checkbox',onchange:function(){
+    s.skip = cb.checked; error=''; qs.classList.toggle('rated', s.skip); cwrap.classList.toggle('rated', s.skip); refreshNext();
+  }});
+  cb.checked = s.skip;
+  card.appendChild(el('label',{class:'skip'},[cb, el('span',{text:t().skip})]));
+
+  var errBox = el('div',{class:'err',role:'alert'});
+  card.appendChild(errBox);
+  var next = el('button',{class:'btn',type:'button',text:t().next,onclick:function(){
+    if (!isComplete(s)) { errBox.textContent = t().needAll; return; }
+    step++; render();
+  }});
+  function refreshNext(){ if (!next) return; errBox.textContent = ''; next.disabled = !isComplete(s); }
+  card.appendChild(el('div',{class:'nav'},[
+    el('button',{class:'btn ghost',type:'button',text:t().back,onclick:function(){ step--; render(); }}),
+    next
+  ]));
+  next.disabled = !isComplete(s);
+  return card;
+}
+
+function finalStep(){
+  var card = el('div',{class:'card'});
+  card.appendChild(progressBar(N + 1));
+  card.appendChild(el('h2',{text:t().finalTitle}));
+  card.appendChild(el('p',{class:'muted',text:t().finalText}));
+  var ta = el('textarea',{id:'g',maxlength:'1000',placeholder:t().generalPh,oninput:function(){ general = ta.value; }});
+  ta.value = general;
+  card.appendChild(el('label',{class:'f','for':'g',text:t().general}));
+  card.appendChild(ta);
+  card.appendChild(el('div',{class:'lock'},[lockIcon(), el('div',{text:t().warn})]));
+  var errBox = el('div',{class:'err',role:'alert',text:error});
+  card.appendChild(errBox);
+  var send = el('button',{class:'btn',type:'button',text:busy ? t().sending : t().send,disabled:busy,onclick:function(){ submit(send, errBox); }});
+  card.appendChild(el('div',{class:'nav'},[
+    el('button',{class:'btn ghost',type:'button',text:t().back,onclick:function(){ step--; render(); }}),
+    send
+  ]));
+  return card;
+}
+
+function doneView(text, ok){
+  return el('div',{class:'card center'},[
+    el('div',{class:'big','aria-hidden':'true',text:'✅'}),
+    el('h1',{text:ok ? t().thanks : ''}),
+    el('p',{text:text})
+  ]);
+}
+
+/* ---------- Отправка ---------- */
+function submit(btn, errBox){
+  if (busy) return;
+  if (ratedCount() === 0) { errBox.textContent = t().needOne; return; }
+  var url = (window.SURVEY_CONFIG || {}).APPS_SCRIPT_URL;
+  if (!url) { errBox.textContent = t().noserver; return; }
+  var payload = {
+    answers: MANAGERS.filter(function(m){ return !state[m.id].skip; }).map(function(m){
+      return {id:m.id, q:state[m.id].q, comment:state[m.id].comment};
+    }),
+    general: general
+  };
+  busy = true; btn.disabled = true; btn.textContent = t().sending; errBox.textContent = '';
+  // text/plain — чтобы не вызывать CORS-предзапрос у Google Apps Script
+  fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)})
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      if (!r.ok) throw new Error(r.error || 'error');
+      try { localStorage.setItem(DONE_KEY, '1'); } catch(e){}
+      busy = false; step = N + 2; render();
+    })
+    .catch(function(){
+      busy = false; btn.disabled = false; btn.textContent = t().send; errBox.textContent = t().fail;
+    });
+}
+
+/* ---------- Язык ---------- */
+document.querySelectorAll('.lang button').forEach(function(b){
+  b.addEventListener('click', function(){
+    lang = b.dataset.lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch(e){}
+    render();
+  });
+});
+
+render();
+})();
+</script>
+</body>
+</html>

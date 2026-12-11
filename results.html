@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Результаты опроса · только для руководителя</title>
+<style>
+  :root{--bg:#f6f3ee;--card:#fff;--ink:#1f2a24;--muted:#6b756f;--line:#e4dfd6;--accent:#2f6b4f;--soft:#e6f0ea;--err:#b3372b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:24px;margin:0 0 4px}
+  .muted{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 2px 12px rgba(40,50,40,.05);margin-top:16px}
+  input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+  .btn{border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;background:var(--accent);color:#fff;cursor:pointer;min-height:46px}
+  .btn:disabled{background:#c9d3cd}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .err{color:var(--err);font-weight:600;margin-top:10px}
+  .kpis{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .kpi{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kpi b{display:block;font-size:28px;line-height:1.1}
+  .head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .name{font-weight:700;font-size:18px}
+  .role{display:inline-block;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:99px;padding:2px 10px;margin-top:2px}
+  .score{text-align:right;flex:none}
+  .score b{font-size:34px;line-height:1}
+  .score span{font-size:14px;color:var(--muted)}
+  .bars{margin-top:14px;display:grid;gap:10px}
+  .bar .lbl{display:flex;justify-content:space-between;font-size:14px}
+  .track{height:10px;background:#ece8df;border-radius:99px;overflow:hidden;margin-top:4px}
+  .track i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  summary{cursor:pointer;font-weight:600}
+  .cm{background:#f7f5f0;border-radius:10px;padding:10px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+  .tag{font-size:12px;border-radius:99px;padding:2px 10px;font-weight:700}
+  .good{background:#e2f1e8;color:#1f6b43}.mid{background:#fdf1d6;color:#8a5d00}.bad{background:#f9e0dc;color:#9c2c20}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Результаты опроса</h1>
+  <div class="muted">Страница для руководителя. Ответы анонимны — имена респондентов не хранятся.</div>
+
+  <form class="card" id="login">
+    <label for="pw"><b>Пароль администратора</b></label>
+    <div class="row">
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="go">Войти</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div id="out" hidden></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var ROLES = {m1:'Директор ресторана', m2:'Ассистент директора', m3:'Менеджер смены', m4:'Менеджер смены', m5:'Менеджер смены', m6:'Менеджер смены'};
+var CRIT = ['Лидерство и личный пример','Коммуникация и уважение','Справедливость и график','Решение проблем и стандарты'];
+var pwEl = document.getElementById('pw'), err = document.getElementById('err'), go = document.getElementById('go');
+var out = document.getElementById('out'), login = document.getElementById('login');
+var password = '';
+
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  for (var k in (attrs||{})) { if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0,2)==='on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); }
+  (kids||[]).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function fmt(v){ return v == null ? '—' : v.toFixed(2).replace('.', ','); }
+function cls(v){ return v == null ? '' : v >= 4.2 ? 'good' : v >= 3.4 ? 'mid' : 'bad'; }
+
+function load(){
+  var url = (window.SURVEY_CONFIG || {}).APPS_SCRIPT_URL;
+  if (!url) { err.textContent = 'В config.js не указан APPS_SCRIPT_URL.'; return; }
+  go.disabled = true; err.textContent = '';
+  fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'stats', password:password})})
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      go.disabled = false;
+      if (!r.ok) { err.textContent = r.error === 'unauthorized' ? 'Неверный пароль.' : ('Ошибка: ' + r.error); return; }
+      login.hidden = true; show(r);
+    })
+    .catch(function(){ go.disabled = false; err.textContent = 'Не удалось получить данные. Проверьте интернет.'; });
+}
+
+function show(d){
+  out.hidden = false; out.innerHTML = '';
+  var rated = d.managers.filter(function(m){ return m.overall != null; });
+  var avgAll = rated.length ? rated.reduce(function(a,m){ return a + m.overall; }, 0) / rated.length : null;
+  out.appendChild(el('div',{class:'kpis'},[
+    el('div',{class:'kpi'},[el('b',{text:String(d.total)}), el('span',{class:'muted',text:'заполнили опрос'})]),
+    el('div',{class:'kpi'},[el('b',{text:fmt(avgAll)}), el('span',{class:'muted',text:'средняя оценка по всем'})]),
+    el('div',{class:'kpi'},[el('button',{class:'btn ghost',type:'button',text:'Обновить',onclick:load})])
+  ]));
+
+  d.managers.forEach(function(m){
+    var card = el('div',{class:'card'});
+    card.appendChild(el('div',{class:'head'},[
+      el('div',{},[el('div',{class:'name',text:m.name}), el('span',{class:'role',text:ROLES[m.id] || ''})]),
+      el('div',{class:'score'},[el('b',{text:fmt(m.overall)}), el('span',{text:' / 5'}), el('div',{},[el('span',{class:'tag '+cls(m.overall),text:'оценок: '+m.n})])])
+    ]));
+    var bars = el('div',{class:'bars'});
+    CRIT.forEach(function(c, i){
+      var v = m.avgs[i];
+      bars.appendChild(el('div',{class:'bar'},[
+        el('div',{class:'lbl'},[el('span',{text:c}), el('b',{text:fmt(v)})]),
+        el('div',{class:'track'},[el('i',{style:'width:'+(v ? v/5*100 : 0)+'%'})])
+      ]));
+    });
+    card.appendChild(bars);
+    var det = el('details',{},[el('summary',{text:'Комментарии ('+m.comments.length+')'})]);
+    if (!m.comments.length) det.appendChild(el('div',{class:'muted',text:'Комментариев нет.'}));
+    m.comments.forEach(function(c){ det.appendChild(el('div',{class:'cm',text:c})); });
+    card.appendChild(det);
+    out.appendChild(card);
+  });
+
+  var g = el('div',{class:'card'},[el('div',{class:'name',text:'Общие комментарии ('+d.general.length+')'})]);
+  if (!d.general.length) g.appendChild(el('div',{class:'muted',text:'Комментариев нет.'}));
+  d.general.forEach(function(c){ g.appendChild(el('div',{class:'cm',text:c})); });
+  out.appendChild(g);
+}
+
+login.addEventListener('submit', function(e){ e.preventDefault(); password = pwEl.value; load(); });
+})();
+</script>
+</body>
+</html>
